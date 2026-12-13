@@ -77,40 +77,23 @@ for (const u16Count of [0, 1, 2] as const) {
   assert.equal(actual16, u16Count);
 }
 
-// 3. Verify 6:00 PM - 9:00 PM NPT window enforcement
-const prevBypass = process.env.ALLOW_OUTSIDE_WINDOW_FOR_DEV;
-process.env.ALLOW_OUTSIDE_WINDOW_FOR_DEV = "false";
+// 3. Verify portal is always open 24/7 across morning, evening, and night NPT
+for (const hour of [2, 10, 17, 18, 21, 23]) {
+  const sampleTime = nptWallToUtcDate(2026, 11, 13, hour, 30, 0);
+  const state = getExamWindowState(sampleTime);
+  assert.equal(state.isOpen, true);
+  assert.equal(state.isTestBypass, false);
+  assert.equal(state.status, "OPEN");
+  assert.equal(state.examDate, "2026-12-13");
+}
 
-const beforeOpen = nptWallToUtcDate(2026, 11, 13, 17, 59, 59);
-const stateBefore = getExamWindowState(beforeOpen);
-assert.equal(stateBefore.isOpen, false);
-assert.equal(stateBefore.status, "BEFORE_OPEN");
-assert.equal(stateBefore.secondsUntilOpen, 1);
-
-const atOpen = nptWallToUtcDate(2026, 11, 13, 18, 0, 0);
-const stateOpen = getExamWindowState(atOpen);
-assert.equal(stateOpen.isOpen, true);
-assert.equal(stateOpen.examDate, "2026-12-13");
-
-const atExactClose = nptWallToUtcDate(2026, 11, 13, 21, 0, 0);
-const stateClosed = getExamWindowState(atExactClose);
-assert.equal(stateClosed.isOpen, false);
-assert.equal(stateClosed.status, "CLOSED_FOR_TODAY");
-
-// 4. Verify 45-min deadline vs 9:00 PM NPT sharp cap
-const windowClose = nptWallToUtcDate(2026, 11, 13, 21, 0, 0);
-const startAt800 = nptWallToUtcDate(2026, 11, 13, 20, 0, 0);
-const deadline800 = computeAttemptDeadline(startAt800, windowClose);
-assert.equal(
-  deadline800.toISOString(),
-  nptWallToUtcDate(2026, 11, 13, 20, 45, 0).toISOString()
-);
-
+// 4. Verify 45-min attempt deadline anytime
 const startAt840 = nptWallToUtcDate(2026, 11, 13, 20, 40, 0);
-const deadline840 = computeAttemptDeadline(startAt840, windowClose);
-assert.equal(deadline840.toISOString(), windowClose.toISOString());
-
-process.env.ALLOW_OUTSIDE_WINDOW_FOR_DEV = prevBypass;
+const deadline840 = computeAttemptDeadline(startAt840);
+assert.equal(
+  deadline840.toISOString(),
+  nptWallToUtcDate(2026, 11, 13, 21, 25, 0).toISOString()
+);
 
 // 5. Verify AHW_4TH scoring (50 Qs, 100 marks, pass 40, no negative marking)
 const ahwScore = calculateQuizScore(

@@ -419,12 +419,7 @@ export async function finalizeExpiredAttempts(userId?: string) {
   });
 
   for (const item of expired) {
-    const fortyFiveMinsMs = item.startedAt.getTime() + 45 * 60 * 1000;
-    const reason =
-      item.deadlineAt.getTime() < fortyFiveMinsMs
-        ? "PORTAL_CLOSED_9PM"
-        : "TIME_EXPIRED_45M";
-    await finalizeAttemptAndSendEmail(item.id, reason);
+    await finalizeAttemptAndSendEmail(item.id, "TIME_EXPIRED_45M");
   }
 
   return expired.length;
@@ -534,10 +529,7 @@ export async function startOrResumeAttempt(
   );
 
   const now = new Date();
-  const deadlineAt = computeAttemptDeadline(
-    now,
-    new Date(windowState.windowCloseAtIso)
-  );
+  const deadlineAt = computeAttemptDeadline(now);
 
   const createdAttempt = await prisma.$transaction(
     async (tx) => {

@@ -10,7 +10,7 @@ export interface ExamWindowState {
   nptDateDisplay: string;
   isOpen: boolean;
   isTestBypass: boolean;
-  status: "BEFORE_OPEN" | "OPEN" | "CLOSED_FOR_TODAY";
+  status: "OPEN";
   windowOpenAtIso: string;
   windowCloseAtIso: string;
   nextOpenAtIso: string;
@@ -70,88 +70,48 @@ export function getNptParts(date: Date = new Date()) {
 export function getExamWindowState(now: Date = new Date()): ExamWindowState {
   const parts = getNptParts(now);
 
-  const openDate = nptWallToUtcDate(
+  const dayStartDate = nptWallToUtcDate(
     parts.year,
     parts.monthZeroBased,
     parts.day,
-    EXAM_METADATA.windowOpenHourNpt,
+    0,
     0,
     0
   );
-  const closeDate = nptWallToUtcDate(
+  const nextDayStartDate = nptWallToUtcDate(
     parts.year,
     parts.monthZeroBased,
-    parts.day,
-    EXAM_METADATA.windowCloseHourNpt,
+    parts.day + 1,
+    0,
     0,
     0
   );
 
   const nowMs = now.getTime();
-  const openMs = openDate.getTime();
-  const closeMs = closeDate.getTime();
-
-  const naturalOpen = nowMs >= openMs && nowMs < closeMs;
-  const allowOutsideForDev =
-    process.env.ALLOW_OUTSIDE_WINDOW_FOR_DEV === "true";
-  const isOpen = naturalOpen || allowOutsideForDev;
-
-  let status: ExamWindowState["status"] = "OPEN";
-  let nextOpenDate = openDate;
-
-  if (!naturalOpen) {
-    if (nowMs < openMs) {
-      status = "BEFORE_OPEN";
-      nextOpenDate = openDate;
-    } else {
-      status = "CLOSED_FOR_TODAY";
-      nextOpenDate = nptWallToUtcDate(
-        parts.year,
-        parts.monthZeroBased,
-        parts.day + 1,
-        EXAM_METADATA.windowOpenHourNpt,
-        0,
-        0
-      );
-    }
-  }
-
-  // When dev override is active outside 6-9 PM, expose a synthetic close time 45m+ ahead
-  const effectiveCloseDate =
-    !naturalOpen && allowOutsideForDev
-      ? new Date(nowMs + 3 * 60 * 60 * 1000)
-      : closeDate;
-
-  const secondsUntilOpen = isOpen
-    ? 0
-    : Math.max(0, Math.ceil((nextOpenDate.getTime() - nowMs) / 1000));
-  const secondsUntilClose = isOpen
-    ? Math.max(0, Math.floor((effectiveCloseDate.getTime() - nowMs) / 1000))
-    : 0;
+  const secondsUntilNextDay = Math.max(
+    0,
+    Math.floor((nextDayStartDate.getTime() - nowMs) / 1000)
+  );
 
   return {
     nowIso: now.toISOString(),
     examDate: parts.examDate,
     nptClock: parts.nptClock,
     nptDateDisplay: parts.nptDateDisplay,
-    isOpen,
-    isTestBypass: !naturalOpen && allowOutsideForDev,
-    status: isOpen ? "OPEN" : status,
-    windowOpenAtIso: openDate.toISOString(),
-    windowCloseAtIso: effectiveCloseDate.toISOString(),
-    nextOpenAtIso: nextOpenDate.toISOString(),
-    secondsUntilOpen,
-    secondsUntilClose,
+    isOpen: true,
+    isTestBypass: false,
+    status: "OPEN",
+    windowOpenAtIso: dayStartDate.toISOString(),
+    windowCloseAtIso: nextDayStartDate.toISOString(),
+    nextOpenAtIso: dayStartDate.toISOString(),
+    secondsUntilOpen: 0,
+    secondsUntilClose: secondsUntilNextDay,
   };
 }
 
-export function computeAttemptDeadline(
-  startedAt: Date,
-  windowCloseAt: Date
-): Date {
+export function computeAttemptDeadline(startedAt: Date): Date {
   const durationMs = EXAM_METADATA.durationMinutes * 60 * 1000;
-  const maxByDuration = startedAt.getTime() + durationMs;
-  return new Date(Math.min(maxByDuration, windowCloseAt.getTime()));
+  return new Date(startedAt.getTime() + durationMs);
 }
 
 export function formatNptDateTime(date: Date): string {

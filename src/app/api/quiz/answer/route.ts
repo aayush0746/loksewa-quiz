@@ -64,12 +64,10 @@ export async function PATCH(req: NextRequest) {
 
     const now = new Date();
     if (now.getTime() >= attempt.deadlineAt.getTime()) {
-      const fortyFiveMinsMs = attempt.startedAt.getTime() + 45 * 60 * 1000;
-      const reason =
-        attempt.deadlineAt.getTime() < fortyFiveMinsMs
-          ? "PORTAL_CLOSED_9PM"
-          : "TIME_EXPIRED_45M";
-      const finalized = await finalizeAttemptAndSendEmail(attempt.id, reason);
+      const finalized = await finalizeAttemptAndSendEmail(
+        attempt.id,
+        "TIME_EXPIRED_45M"
+      );
       return NextResponse.json(
         {
           error: "Exam time has ended and your quiz was auto-submitted.",

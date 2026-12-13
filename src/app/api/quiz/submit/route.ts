@@ -44,17 +44,11 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    const fortyFiveMinsMs = attempt.startedAt.getTime() + 45 * 60 * 1000;
     let reason: "USER_SUBMIT" | "TIME_EXPIRED_45M" | "PORTAL_CLOSED_9PM" =
       "USER_SUBMIT";
 
     if (now.getTime() >= attempt.deadlineAt.getTime()) {
-      reason =
-        attempt.deadlineAt.getTime() < fortyFiveMinsMs
-          ? "PORTAL_CLOSED_9PM"
-          : "TIME_EXPIRED_45M";
-    } else if (body.reason === "PORTAL_CLOSED_9PM") {
-      reason = "PORTAL_CLOSED_9PM";
+      reason = "TIME_EXPIRED_45M";
     } else if (body.reason === "TIME_EXPIRED_45M") {
       reason = "TIME_EXPIRED_45M";
     }

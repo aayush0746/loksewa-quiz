@@ -5,7 +5,6 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import {
   CheckCircle2,
   Clock,
-  Lock,
   LogOut,
   Mail,
   RefreshCw,
@@ -231,12 +230,7 @@ export function QuizPortal({
         const deadlineMs = new Date(activeQuiz.deadlineAtIso).getTime();
         if (currentNowMs >= deadlineMs) {
           autoSubmittedRef.current = true;
-          const closeMs = new Date(activeQuiz.windowCloseAtIso).getTime();
-          const reason =
-            Math.abs(deadlineMs - closeMs) < 2000
-              ? "PORTAL_CLOSED_9PM"
-              : "TIME_EXPIRED_45M";
-          void handleSubmitQuiz(reason);
+          void handleSubmitQuiz("TIME_EXPIRED_45M");
         }
       }
 
@@ -329,12 +323,6 @@ export function QuizPortal({
     const deadlineMs = new Date(activeQuiz.deadlineAtIso).getTime();
     return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000));
   }, [activeQuiz, nowMs]);
-
-  const secondsUntilOpen = useMemo(() => {
-    if (windowState.isOpen) return 0;
-    const openMs = new Date(windowState.nextOpenAtIso).getTime();
-    return Math.max(0, Math.ceil((openMs - nowMs) / 1000));
-  }, [windowState, nowMs]);
 
   const handleSelectOption = async (
     question: ClientQuizQuestion,
@@ -444,14 +432,8 @@ export function QuizPortal({
               <span>{formatNptTimeFromMs(nowMs)} NPT</span>
             </div>
 
-            <span
-              className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                windowState.isOpen
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-amber-100 text-amber-800"
-              }`}
-            >
-              {windowState.isOpen ? "OPEN (6–9 PM NPT)" : "PORTAL CLOSED"}
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              OPEN 24/7
             </span>
 
             {session?.user && (
@@ -475,11 +457,6 @@ export function QuizPortal({
 
       {/* Main Content */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
-        {windowState.isTestBypass && (
-          <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
-            Developer window override is enabled (`ALLOW_OUTSIDE_WINDOW_FOR_DEV=true`). In production, the portal is strictly locked outside 6:00 PM – 9:00 PM NPT.
-          </div>
-        )}
 
         {/* Module Selector (hidden during an active quiz attempt) */}
         {!activeQuiz && (
@@ -551,9 +528,9 @@ export function QuizPortal({
                   {moduleConfig.badgeLabel} — Daily First Paper Quiz
                 </h2>
                 <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                  Sign in with your Google account to enter the daily quiz portal.
-                  The exam window opens strictly from{" "}
-                  <strong>6:00 PM to 9:00 PM NPT</strong> every evening.
+                  Sign in with your Google account to take the exam anytime.
+                  The portal is <strong>open 24/7</strong> with a{" "}
+                  <strong>45-minute</strong> timer per attempt.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm">
@@ -583,8 +560,7 @@ export function QuizPortal({
                       {moduleConfig.durationMinutes}-Minute Auto-Submit
                     </div>
                     <div className="text-xs text-slate-600 mt-0.5">
-                      Auto-submits after {moduleConfig.durationMinutes} min or
-                      at 9:00 PM NPT sharp
+                      Open 24/7 — auto-submits after {moduleConfig.durationMinutes} min
                     </div>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
@@ -785,7 +761,7 @@ export function QuizPortal({
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1">
                   <div>• Marking: +2.0 right / 0 wrong (no negative marking)</div>
-                  <div>• Auto-submits at 9:00 PM NPT or 45m</div>
+                  <div>• Auto-submits after 45 minutes</div>
                 </div>
               </div>
             </div>
@@ -873,50 +849,12 @@ export function QuizPortal({
               </div>
             )}
           </div>
-        ) : !windowState.isOpen ? (
-          /* Signed In, Portal Closed */
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs max-w-2xl mx-auto text-center">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4">
-                <Lock className="w-6 h-6" />
-              </div>
-              <h2 className="text-xl font-bold text-slate-900 mb-2">
-                Quiz Portal is Currently Closed
-              </h2>
-              <p className="text-sm text-slate-600 mb-6">
-                Today&apos;s First Paper exam window runs strictly from{" "}
-                <strong>6:00 PM to 9:00 PM NPT</strong>. The portal automatically
-                closes at 9:00 PM sharp.
-              </p>
-
-              <div className="inline-block bg-slate-50 border border-slate-200 rounded-xl px-6 py-4 mb-5">
-                <div className="text-xs uppercase tracking-wider text-slate-500 mb-1">
-                  {windowState.status === "BEFORE_OPEN"
-                    ? "Opens Today (6:00 PM NPT) In"
-                    : "Next Window Opens (6:00 PM NPT) In"}
-                </div>
-                <div className="text-3xl font-mono font-bold text-slate-900">
-                  {formatDuration(secondsUntilOpen)}
-                </div>
-              </div>
-
-              <div className="text-xs text-slate-500">
-                Signed in as <strong>{session.user.email}</strong>
-              </div>
-            </div>
-
-            <SyllabusAccordion
-              config={moduleConfig}
-              open={showSyllabus}
-              onToggle={() => setShowSyllabus((s) => !s)}
-            />
-          </div>
         ) : (
           /* Signed In, Window Open, Ready to Start */
           <div className="space-y-6">
             <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs max-w-2xl mx-auto">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full mb-3">
-                Portal Open Now · Closes at 9:00 PM NPT
+                Portal Open 24/7 · Take Anytime
               </div>
               <h2 className="text-2xl font-bold text-slate-900 mb-2">
                 Ready to Start {moduleConfig.badgeLabel} Quiz
@@ -924,8 +862,8 @@ export function QuizPortal({
               <p className="text-sm text-slate-600 mb-5">
                 Signed in as <strong>{session.user.email}</strong>. Once you
                 begin, you have{" "}
-                <strong>{moduleConfig.durationMinutes} minutes</strong> (or
-                until 9:00 PM NPT sharp, whichever comes first).
+                <strong>{moduleConfig.durationMinutes} minutes</strong> to
+                complete the exam.
               </p>
 
               <ul className="text-sm text-slate-700 space-y-2 bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6">
@@ -946,8 +884,8 @@ export function QuizPortal({
                   <strong>no negative marking</strong> for wrong answers.
                 </li>
                 <li>
-                  • <strong>Auto-submit</strong> at{" "}
-                  {moduleConfig.durationMinutes} minutes or 9:00 PM NPT sharp.
+                  • <strong>Auto-submit</strong> after{" "}
+                  {moduleConfig.durationMinutes} minutes.
                 </li>
                 <li>
                   • Score is <strong>not shown on screen</strong> — your result
