@@ -123,8 +123,8 @@ assert.equal(ahwScore.score, 60);
 assert.equal(ahwScore.negativeDeduction, 0);
 assert.equal(ahwScore.passed, true);
 
-// 6. Verify HA_5TH scoring (50 Qs, 100 marks, pass 40, no negative marking)
-const haPass = calculateQuizScore(
+// 6. Verify HA_5TH scoring (50 Qs, 100 marks, pass 40, 20% negative marking: -0.4 wrong, 0 skipped)
+const haFail = calculateQuizScore(
   [
     ...Array.from({ length: 20 }, () => ({
       selectedOption: "A" as const,
@@ -132,17 +132,52 @@ const haPass = calculateQuizScore(
       unitNumber: 2,
       unitName: "Unit 2",
     })),
-    ...Array.from({ length: 30 }, () => ({
+    ...Array.from({ length: 5 }, () => ({
       selectedOption: "B" as const,
       correctOption: "A" as const,
       unitNumber: 5,
       unitName: "Unit 5",
     })),
+    ...Array.from({ length: 25 }, () => ({
+      selectedOption: null,
+      correctOption: "A" as const,
+      unitNumber: 1,
+      unitName: "Unit 1",
+    })),
   ],
   "HA_5TH"
 );
-assert.equal(haPass.fullMarks, 100);
-assert.equal(haPass.passMarks, 40);
+assert.equal(haFail.fullMarks, 100);
+assert.equal(haFail.passMarks, 40);
+assert.equal(haFail.positiveMarks, 40);
+assert.equal(haFail.negativeDeduction, 2);
+assert.equal(haFail.unansweredCount, 25);
+assert.equal(haFail.score, 38);
+assert.equal(haFail.passed, false);
+
+const haPass = calculateQuizScore(
+  [
+    ...Array.from({ length: 21 }, () => ({
+      selectedOption: "A" as const,
+      correctOption: "A" as const,
+      unitNumber: 2,
+      unitName: "Unit 2",
+    })),
+    ...Array.from({ length: 5 }, () => ({
+      selectedOption: "B" as const,
+      correctOption: "A" as const,
+      unitNumber: 5,
+      unitName: "Unit 5",
+    })),
+    ...Array.from({ length: 24 }, () => ({
+      selectedOption: null,
+      correctOption: "A" as const,
+      unitNumber: 1,
+      unitName: "Unit 1",
+    })),
+  ],
+  "HA_5TH"
+);
 assert.equal(haPass.score, 40);
 assert.equal(haPass.passed, true);
 

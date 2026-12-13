@@ -541,7 +541,10 @@ export function QuizPortal({
                     </div>
                     <div className="text-xs text-slate-600 mt-0.5">
                       {moduleConfig.fullMarks} Full Marks ·{" "}
-                      {moduleConfig.passMarks} Pass Marks · No Negative Marking
+                      {moduleConfig.passMarks} Pass Marks ·{" "}
+                      {moduleConfig.negativeMarkPerWrong > 0
+                        ? `20% Negative Marking (-${moduleConfig.negativeMarkPerWrong.toFixed(1)}; 0 if skipped)`
+                        : "No Negative Marking"}
                     </div>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
@@ -760,7 +763,12 @@ export function QuizPortal({
                   })}
                 </div>
                 <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1">
-                  <div>• Marking: +2.0 right / 0 wrong (no negative marking)</div>
+                  <div>
+                    • Marking: +2.0 right /{" "}
+                    {moduleConfig.negativeMarkPerWrong > 0
+                      ? `-${moduleConfig.negativeMarkPerWrong.toFixed(1)} wrong / 0 skipped`
+                      : "0 wrong (no negative marking)"}
+                  </div>
                   <div>• Auto-submits after 45 minutes</div>
                 </div>
               </div>
@@ -820,9 +828,12 @@ export function QuizPortal({
                 </p>
                 <p className="text-xs text-blue-800 leading-relaxed">
                   Per exam policy, scores are not displayed on the portal. Your
-                  full scorecard (out of {moduleConfig.fullMarks}, no negative
-                  marking) and all {attemptState.totalQuestions} question
-                  explanations have been sent to{" "}
+                  full scorecard (out of {moduleConfig.fullMarks},{" "}
+                  {moduleConfig.negativeMarkPerWrong > 0
+                    ? "with 20% negative marking; 0 for skipped"
+                    : "no negative marking"}
+                  ) and all {attemptState.totalQuestions} question explanations
+                  have been sent to{" "}
                   <strong>{attemptState.emailAddress}</strong>.
                 </p>
               </div>
@@ -898,7 +909,18 @@ export function QuizPortal({
                   • <strong>{moduleConfig.marksPerQuestion} marks</strong> per
                   correct answer ({moduleConfig.fullMarks} full marks,{" "}
                   {moduleConfig.passMarks} pass mark);{" "}
-                  <strong>no negative marking</strong> for wrong answers.
+                  {moduleConfig.negativeMarkPerWrong > 0 ? (
+                    <>
+                      <strong>
+                        -{moduleConfig.negativeMarkPerWrong.toFixed(1)} (20%)
+                      </strong>{" "}
+                      deducted per wrong answer (0 for skipped).
+                    </>
+                  ) : (
+                    <>
+                      <strong>no negative marking</strong> for wrong answers.
+                    </>
+                  )}
                 </li>
                 <li>
                   • <strong>Auto-submit</strong> after{" "}
@@ -944,8 +966,10 @@ export function QuizPortal({
               <strong>
                 {answeredCount} of {activeQuiz.questions.length}
               </strong>{" "}
-              questions. Unanswered and wrong answers receive 0 marks (no
-              negative marking).
+              questions.{" "}
+              {moduleConfig.negativeMarkPerWrong > 0
+                ? `Unanswered questions receive 0 marks; wrong answers deduct ${moduleConfig.negativeMarkPerWrong.toFixed(1)} marks (20%).`
+                : "Unanswered and wrong answers receive 0 marks (no negative marking)."}
             </p>
             <p className="text-xs text-slate-500 mb-5">
               Once submitted, your result will be sent directly to{" "}

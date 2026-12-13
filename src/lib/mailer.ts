@@ -88,6 +88,7 @@ export async function sendQuizResultEmail(
 
   const config = getModuleConfig(params.quizModule);
   const { scoreResult } = params;
+  const hasNegative = config.negativeMarkPerWrong > 0;
   const passBadgeColor = scoreResult.passed ? "#15803d" : "#b91c1c";
   const passBadgeBg = scoreResult.passed ? "#dcfce7" : "#fee2e2";
   const passLabel = scoreResult.passed
@@ -115,7 +116,9 @@ export async function sendQuizResultEmail(
         ? "Skipped (0)"
         : isCorrect
           ? "Correct (+2.0)"
-          : "Wrong (0)";
+          : hasNegative
+            ? `Wrong (-${config.negativeMarkPerWrong.toFixed(1)})`
+            : "Wrong (0)";
       const statusColor = !q.selectedOption
         ? "#6b7280"
         : isCorrect
@@ -166,7 +169,7 @@ export async function sendQuizResultEmail(
           </p>
 
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin:18px 0;">
-            <div style="font-size:13px;color:#475569;margin-bottom:6px;">Final Score (No negative marking)</div>
+            <div style="font-size:13px;color:#475569;margin-bottom:6px;">Final Score (${hasNegative ? "with 20% negative marking; 0 for skipped" : "No negative marking"})</div>
             <div style="font-size:32px;font-weight:800;color:#0f172a;">
               ${scoreResult.score.toFixed(1)} <span style="font-size:16px;font-weight:500;color:#64748b;">/ ${scoreResult.fullMarks}</span>
             </div>
@@ -182,8 +185,8 @@ export async function sendQuizResultEmail(
                 <td style="padding:4px 0;text-align:right;font-weight:700;color:#15803d;">${scoreResult.correctCount} (+${scoreResult.positiveMarks.toFixed(1)})</td>
               </tr>
               <tr>
-                <td style="padding:4px 0;color:#475569;">Wrong (0 deduction):</td>
-                <td style="padding:4px 0;text-align:right;font-weight:700;color:#b91c1c;">${scoreResult.wrongCount} (0.0)</td>
+                <td style="padding:4px 0;color:#475569;">${hasNegative ? `Wrong (-${config.negativeMarkPerWrong.toFixed(1)} each):` : "Wrong (0 deduction):"}</td>
+                <td style="padding:4px 0;text-align:right;font-weight:700;color:#b91c1c;">${scoreResult.wrongCount} (${hasNegative ? `-${scoreResult.negativeDeduction.toFixed(1)}` : "0.0"})</td>
               </tr>
               <tr>
                 <td style="padding:4px 0;color:#475569;">Unanswered (0):</td>
@@ -237,7 +240,7 @@ export async function sendQuizResultEmail(
     `Official Result for ${params.candidateName || params.toEmail} (${params.examDate} NPT)`,
     `Final Score: ${scoreResult.score.toFixed(1)} / ${scoreResult.fullMarks} (${passLabel})`,
     `Correct: ${scoreResult.correctCount} (+${scoreResult.positiveMarks.toFixed(1)})`,
-    `Wrong: ${scoreResult.wrongCount} (0.0 deduction)`,
+    `Wrong: ${scoreResult.wrongCount} (${hasNegative ? `-${scoreResult.negativeDeduction.toFixed(1)}` : "0.0 deduction"})`,
     `Unanswered: ${scoreResult.unansweredCount}`,
     `Submission: ${formatSubmitReason(params.submitReason)}`,
     "",
