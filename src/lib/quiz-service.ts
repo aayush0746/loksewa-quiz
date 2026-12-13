@@ -547,10 +547,19 @@ export async function startOrResumeAttempt(
         })),
       });
 
-      const combined = shuffleArray([
+      const allPool = [
         ...sharedQuestions.map((q) => ({ question: q, isShared: true })),
         ...createdUnique.map((q) => ({ question: q, isShared: false })),
-      ]);
+      ];
+      // For HA_5TH keep Part I (Units 1-2, Nepali) as Q1-Q20 and Part II (Units 3-17, English) as Q21-Q50,
+      // shuffling shared and unique questions within each part.
+      const combined =
+        quizModule === "HA_5TH"
+          ? [
+              ...shuffleArray(allPool.filter((i) => i.question.unitNumber <= 2)),
+              ...shuffleArray(allPool.filter((i) => i.question.unitNumber >= 3)),
+            ]
+          : shuffleArray(allPool);
 
       const attempt = await tx.quizAttempt.create({
         data: {

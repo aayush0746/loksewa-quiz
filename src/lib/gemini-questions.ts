@@ -131,10 +131,10 @@ async function generateWithGemini(params: {
       : "";
 
   const pyqDirective = config.pyqFocus
-    ? `\nIMPORTANT EXAM STRUCTURE & PYQ FOCUS (5th Level HA / Cold Chain Supervisor — Gandaki Province):
-- Unit 1 (Part I A) = General Awareness (Nepal geography/history/plans/Gandaki/constitution Parts 1-5/UN/SAARC/BIMSTEC/GEDSI).
-- Unit 2 (Part I B) = Public Management (Office Mgmt/Darta-Chalani/Tippani, Civil Service & Local Service Acts, Local Govt Operation Act 2074, Corruption Act 2059, CIAA/PSC, Budget/Audit, Citizen Charter, Office IT).
-- Units 3–17 (Part II Units 1–15) = Job-Based Health Inspection Knowledge (Nepal public health programs, Cold Chain/HMIS, Health structure, FCHV/CDP, Epidemiology incl. SHAPU/High Altitude/Monkeypox, Sanitation, Child health, General Medicine, First Aid/CPR BLS-ACLS/Triage, Skin, Surgery/Local Anesthesia, ENT, Oral/Mental health, Reproductive health, Acts & Regulations incl. Public Health Service Act 2075 & Health Insurance Act 2074).
+    ? `\nIMPORTANT EXAM STRUCTURE & STRICT LANGUAGE RULES (5th Level HA / Cold Chain Supervisor — Gandaki Province):
+- **Unit 1 — Part I (A): General Awareness (सामान्य ज्ञान):** MUST BE WRITTEN IN FORMAL NEPALI (DEVANAGARI SCRIPT — नेपाली भाषामा) for questionText, optionA, optionB, optionC, optionD, and explanation (acronyms like GEDSI/SAARC/WHO may appear in brackets for clarity). Topics: Nepal geography, history, periodic plans & Gandaki plan, environment/climate, science/tech, health GK, Constitution Parts 1–5 & Schedules, federal governance, UN, SAARC/BIMSTEC/ASEAN/EU, current affairs, GEDSI.
+- **Unit 2 — Part I (B): Public Management (सार्वजनिक व्यवस्थापन):** MUST BE WRITTEN IN FORMAL NEPALI (DEVANAGARI SCRIPT — नेपाली भाषामा) for questionText, optionA, optionB, optionC, optionD, and explanation. Topics: Office Mgmt/दर्ता-चलानी/टिप्पणी/अभिलेख/खरिद/Office IT, Civil Service & Gandaki/Local Service Acts, Local Govt Operation Act 2074, Corruption Act 2059, CIAA/PSC, Budget/Audit, Citizen Charter, Management & Human Values.
+- **Units 3–17 — Part II (Units 1–15): Job-Based Knowledge:** MUST BE WRITTEN IN STANDARD ENGLISH ONLY for questionText, optionA, optionB, optionC, optionD, and explanation. Topics: Nepal public health programs, Cold Chain/HMIS, Health structure, FCHV/CDP, Epidemiology incl. SHAPU/High Altitude/Monkeypox, Sanitation, Child health, General Medicine, First Aid/CPR BLS-ACLS/Triage, Skin, Surgery/Local Anesthesia, ENT, Oral/Mental health, Reproductive health, Acts & Regulations incl. Public Health Service Act 2075 & Health Insurance Act 2074.
 - Prioritize authentic Nepal PSC / Loksewa PYQs and high-yield exam questions.`
     : "";
 
@@ -154,7 +154,7 @@ Generate EXACTLY ${totalExpected} high-quality, medically accurate, unambiguous 
 ${unitInstructions}
 
 Rules:
-1. Language: Clear standard English medical/public-health terminology as used in Nepal PSC exams.
+1. Language: ${config.pyqFocus ? "STRICTLY follow the per-unit language rule above (Nepali Devanagari ONLY for Units 1 & 2; English ONLY for Units 3–17)." : "Clear standard English medical/public-health terminology as used in Nepal PSC exams."}
 2. Each question must have 4 plausible, distinct options (optionA, optionB, optionC, optionD) and one unambiguously correct option ("A", "B", "C", or "D").
 3. Vary the correctOption evenly across A, B, C, and D.
 4. Include a concise 1-2 sentence explanation for every question.

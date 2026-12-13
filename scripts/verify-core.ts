@@ -70,6 +70,22 @@ for (let i = 0; i < HA_5TH_SYLLABUS_UNITS.length; i++) {
   );
 }
 
+// Verify Part I (Units 1-2) fallback questions are in Nepali Devanagari, Part II (Units 3-17) in English
+for (const q of HA_5TH_FALLBACK_QUESTION_BANK) {
+  const hasDevanagari = /[\u0900-\u097F]/.test(q.questionText);
+  if (q.unitNumber <= 2) {
+    assert.ok(
+      hasDevanagari,
+      `HA 5th Part I (Unit ${q.unitNumber}) must be in Nepali Devanagari: ${q.questionText}`
+    );
+  } else {
+    assert.ok(
+      !hasDevanagari,
+      `HA 5th Part II (Unit ${q.unitNumber}) must be in English: ${q.questionText}`
+    );
+  }
+}
+
 // 3. Verify portal is always open 24/7 across morning, evening, and night NPT
 for (const hour of [2, 10, 17, 18, 21, 23]) {
   const sampleTime = nptWallToUtcDate(2026, 11, 13, hour, 30, 0);
