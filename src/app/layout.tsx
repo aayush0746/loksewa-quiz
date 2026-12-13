@@ -16,39 +16,44 @@ const geistMono = Geist_Mono({
 
 const siteUrl = getSiteUrl();
 const siteTitle =
-  "Loksewa Quiz Portal | Gandaki Province AHW 4th & HA 5th Level Mock Exam";
+  "Gandaki Loksewa Quiz | AHW 4th & HA 5th Level First Paper Mock Test";
 const siteDescription =
-  "Free 24/7 online First Paper mock exam for Gandaki Province Public Service Commission (Loksewa Aayog) Health Inspection Group — 4th Level AHW and 5th Level Health Assistant (HA). 50 syllabus-aligned MCQs (Nepali Part I & English Part II for HA 5th), 45-minute timer, and instant email scorecard.";
+  "Gandaki Loksewa Quiz — Free 24/7 online First Paper mock exam for Gandaki Province Public Service Commission (PPSC) 4th Level AHW and 5th Level Health Assistant (HA). Practice 50 syllabus-aligned MCQs (Nepali Part I & English Part II for HA 5th), 45-minute timer, and instant Gmail scorecard.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "Loksewa Quiz Portal",
+  applicationName: "Gandaki Loksewa Quiz",
   title: {
     default: siteTitle,
-    template: "%s | Loksewa Quiz Portal",
+    template: "%s | Gandaki Loksewa Quiz",
   },
   description: siteDescription,
   keywords: [
-    "Loksewa Quiz",
-    "Loksewa Mock Test Nepal",
-    "Gandaki Province Loksewa",
+    "gandaki loksewa quiz",
+    "gandaki loksewa",
+    "loksewa quiz gandaki",
+    "gandaki province loksewa quiz",
+    "gandaki ahw 4th level quiz",
+    "gandaki ha 5th level quiz",
+    "गण्डकी लोकसेवा क्विज",
+    "गण्डकी प्रदेश लोक सेवा आयोग",
     "PPSC Gandaki Health Inspection",
-    "AHW 4th Level Quiz",
     "AHW First Paper MCQ",
-    "HA 5th Level Mock Exam",
-    "Health Assistant Loksewa Quiz",
+    "Health Assistant 5th Level Mock Exam",
     "Gandaki HA 5th Level Syllabus",
     "Loksewa General Awareness Nepali MCQ",
-    "Loksewa Public Management Quiz",
-    "Loksewa PYQ Practice",
+    "Loksewa PYQ Practice Nepal",
   ],
-  authors: [{ name: "Loksewa Quiz Portal" }],
-  creator: "Loksewa Quiz Portal",
-  publisher: "Loksewa Quiz Portal",
+  authors: [{ name: "Gandaki Loksewa Quiz" }],
+  creator: "Gandaki Loksewa Quiz",
+  publisher: "Gandaki Loksewa Quiz",
   category: "education",
   alternates: {
     canonical: "/",
   },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
     index: true,
     follow: true,
@@ -64,7 +69,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: "Loksewa Quiz Portal",
+    siteName: "Gandaki Loksewa Quiz",
     title: siteTitle,
     description: siteDescription,
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
 import {
   CheckCircle2,
@@ -84,12 +85,15 @@ function formatNptFullFromIso(iso: string): string {
 
 export function QuizPortal({
   initialWindow,
+  initialModule = "AHW_4TH",
 }: {
   initialWindow: ExamWindowState;
+  initialModule?: QuizModuleId;
 }) {
   const { data: session, status: authStatus } = useSession();
 
-  const [selectedModule, setSelectedModule] = useState<QuizModuleId>("AHW_4TH");
+  const [selectedModule, setSelectedModule] =
+    useState<QuizModuleId>(initialModule);
   const moduleConfig = useMemo(
     () => getModuleConfig(selectedModule),
     [selectedModule]
@@ -422,7 +426,7 @@ export function QuizPortal({
               {moduleConfig.commission}
             </div>
             <h1 className="text-base sm:text-lg font-semibold text-slate-900">
-              {moduleConfig.shortLabel} · First Paper Quiz
+              Gandaki Loksewa Quiz · {moduleConfig.shortLabel}
             </h1>
           </div>
 
@@ -956,7 +960,7 @@ export function QuizPortal({
           >
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-2">
-                Gandaki Province Loksewa Health Inspection First Paper Practice
+                Gandaki Loksewa Quiz — Health Inspection First Paper Practice
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Practice 24/7 with syllabus-aligned multiple choice questions for
@@ -964,41 +968,58 @@ export function QuizPortal({
                 <strong>
                   Provincial Public Service Commission (PPSC), Gandaki Province
                 </strong>{" "}
-                Health Inspection Group exams: <strong>4th Level AHW</strong>{" "}
-                and <strong>5th Level Health Assistant (HA)</strong>. Each mock
-                exam runs for 45 minutes with 50 MCQs (100 full marks, 40 pass
-                marks) and emails your detailed scorecard and explanations directly
-                to your signed-in Gmail address.
+                (गण्डकी प्रदेश लोक सेवा आयोग — गण्डकी लोकसेवा क्विज) Health
+                Inspection Group exams: <strong>4th Level AHW</strong> and{" "}
+                <strong>5th Level Health Assistant (HA)</strong>. Each mock exam
+                runs for 45 minutes with 50 MCQs (100 full marks, 40 pass marks)
+                and emails your detailed scorecard and explanations directly to
+                your signed-in Gmail address.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <article className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                <h3 className="font-semibold text-slate-900 mb-1.5">
-                  4th Level AHW First Paper (50 MCQs)
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Covers all 10 core AHW syllabus units including Anatomy &amp;
-                  Physiology, Health Education, Community Health, First Aid,
-                  Vector Borne Diseases, Maternal &amp; Child Health, Nutrition,
-                  Communicable Diseases, Essential Drugs, and Health Management.
-                  Includes 20 daily shared + 30 unique questions with no negative
-                  marking.
-                </p>
+              <article className="p-4 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-1.5">
+                    4th Level AHW First Paper (50 MCQs)
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Covers all 10 core AHW syllabus units including Anatomy &amp;
+                    Physiology, Health Education, Community Health, First Aid,
+                    Vector Borne Diseases, Maternal &amp; Child Health, Nutrition,
+                    Communicable Diseases, Essential Drugs, and Health Management.
+                    Includes 20 daily shared + 30 unique questions with no negative
+                    marking.
+                  </p>
+                </div>
+                <Link
+                  href="/ahw-4th-level"
+                  className="text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline w-fit"
+                >
+                  View AHW 4th Level Syllabus &amp; Quiz Guide →
+                </Link>
               </article>
 
-              <article className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                <h3 className="font-semibold text-slate-900 mb-1.5">
-                  5th Level HA First Paper (50 MCQs)
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Follows the official Gandaki Province 5th Level medium rules:
-                  Part I (20 Nepali questions across General Awareness and Public
-                  Management) and Part II (30 English Job-Based Knowledge
-                  questions across 15 medical &amp; public health units),
-                  including PYQ-focused MCQs with 20% negative marking (-0.4 per
-                  wrong answer; 0 for skipped).
-                </p>
+              <article className="p-4 rounded-lg bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-1.5">
+                    5th Level HA First Paper (50 MCQs)
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Follows the official Gandaki Province 5th Level medium rules:
+                    Part I (20 Nepali questions across General Awareness and Public
+                    Management) and Part II (30 English Job-Based Knowledge
+                    questions across 15 medical &amp; public health units),
+                    including PYQ-focused MCQs with 20% negative marking (-0.4 per
+                    wrong answer; 0 for skipped).
+                  </p>
+                </div>
+                <Link
+                  href="/ha-5th-level"
+                  className="text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline w-fit"
+                >
+                  View HA 5th Level Syllabus &amp; Quiz Guide →
+                </Link>
               </article>
             </div>
           </section>

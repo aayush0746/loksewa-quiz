@@ -1,10 +1,17 @@
 import { getExamWindowState } from "@/lib/time-window";
 import { QuizPortal } from "@/components/QuizPortal";
 import { getSiteUrl } from "@/lib/site-url";
+import { parseQuizModule } from "@/lib/syllabus";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ module?: string }>;
+}) {
+  const params = await searchParams;
+  const initialModule = parseQuizModule(params?.module);
   const initialWindow = getExamWindowState();
   const siteUrl = getSiteUrl();
 
@@ -15,7 +22,7 @@ export default function HomePage() {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         url: siteUrl,
-        name: "Loksewa Quiz Portal",
+        name: "Gandaki Loksewa Quiz",
         description:
           "Gandaki Province Public Service Commission Health Inspection Group First Paper online mock exam portal for 4th Level AHW and 5th Level Health Assistant (HA).",
         inLanguage: ["en", "ne"],
@@ -24,7 +31,7 @@ export default function HomePage() {
         "@type": "WebApplication",
         "@id": `${siteUrl}/#webapp`,
         url: siteUrl,
-        name: "Loksewa First Paper Quiz Portal — Gandaki Province",
+        name: "Gandaki Loksewa Quiz — AHW 4th & HA 5th Level Mock Exam",
         applicationCategory: "EducationalApplication",
         operatingSystem: "All",
         isAccessibleForFree: true,
@@ -46,10 +53,10 @@ export default function HomePage() {
         mainEntity: [
           {
             "@type": "Question",
-            name: "Which exams are covered on the Loksewa Quiz Portal?",
+            name: "Which exams are covered on Gandaki Loksewa Quiz?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "The portal covers Gandaki Province Public Service Commission (PPSC) Health Inspection Group First Paper mock exams for both 4th Level AHW (Auxiliary Health Worker) and 5th Level HA (Health Assistant).",
+              text: "Gandaki Loksewa Quiz covers Gandaki Province Public Service Commission (PPSC) Health Inspection Group First Paper mock exams for both 4th Level AHW (Auxiliary Health Worker) and 5th Level HA (Health Assistant).",
             },
           },
           {
@@ -81,7 +88,7 @@ export default function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <QuizPortal initialWindow={initialWindow} />
+      <QuizPortal initialWindow={initialWindow} initialModule={initialModule} />
     </>
   );
 }

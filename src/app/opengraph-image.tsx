@@ -75,7 +75,7 @@ export default function OpenGraphImage() {
               color: "#ffffff",
             }}
           >
-            Loksewa First Paper Quiz Portal
+            Gandaki Loksewa Quiz Portal
           </div>
           <div
             style={{
