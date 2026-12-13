@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DailyWindowStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+enum OptionKey {
+  A
+  B
+  C
+  D
+}
+
+enum QuestionSource {
+  GEMINI
+  FALLBACK
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+}
+
+enum QuizModule {
+  AHW_4TH
+  HA_5TH
+}
+
+model User {
+  id        String        @id @default(cuid())
+  email     String        @unique
+  name      String?
+  image     String?
+  googleId  String?       @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  attempts  QuizAttempt[]
+}
+
+model DailyExamWindow {
+  id              String            @id @default(cuid())
+  examDate        String
+  module          QuizModule        @default(AHW_4TH)
+  status          DailyWindowStatus @default(GENERATING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  sharedQuestions Question[]
+  attempts        QuizAttempt[]
+
+  @@unique([examDate, module])
+}
+
+model Question {
+  id               String            @id @default(cuid())
+  dailyWindowId    String?
+  dailyWindow      DailyExamWindow?  @relation(fields: [dailyWindowId], references: [id], onDelete: Cascade)
+  module           QuizModule        @default(AHW_4TH)
+  isShared         Boolean           @default(false)
+  unitNumber       Int
+  unitName         String
+  topic            String
+  questionText     String
+  optionA          String
+  optionB          String
+  optionC          String
+  optionD          String
+  correctOption    OptionKey
+  explanation      String
+  source           QuestionSource    @default(GEMINI)
+  createdAt        DateTime          @default(now())
+  attemptQuestions AttemptQuestion[]
+
+  @@index([dailyWindowId, isShared])
+  @@index([unitNumber])
+}
+
+model QuizAttempt {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyWindowId   String
+  dailyWindow     DailyExamWindow   @relation(fields: [dailyWindowId], references: [id], onDelete: Cascade)
+  examDate        String
+  module          QuizModule        @default(AHW_4TH)
+  status          AttemptStatus     @default(IN_PROGRESS)
+  startedAt       DateTime          @default(now())
+  deadlineAt      DateTime
+  submittedAt     DateTime?
+  submitReason    String?
+  correctCount    Int               @default(0)
+  wrongCount      Int               @default(0)
+  unansweredCount Int               @default(0)
+  score           Float             @default(0)
+  passed          Boolean           @default(false)
+  emailSentAt     DateTime?
+  emailError      String?
+  questions       AttemptQuestion[]
+
+  @@unique([userId, examDate, module])
+  @@index([status, deadlineAt])
+  @@index([dailyWindowId])
+}
+
+model AttemptQuestion {
+  id               String      @id @default(cuid())
+  attemptId        String
+  attempt          QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       String
+  question         Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  orderIndex       Int
+  isSharedQuestion Boolean
+  selectedOption   OptionKey?
+  isCorrect        Boolean?
+  answeredAt       DateTime?
+
+  @@unique([attemptId, orderIndex])
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+}
