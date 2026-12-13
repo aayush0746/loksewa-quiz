@@ -69,6 +69,9 @@ function createTransporter() {
     host,
     port,
     secure,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 8000,
     auth: {
       user,
       pass,
@@ -79,7 +82,6 @@ function createTransporter() {
 export async function sendQuizResultEmail(
   params: SendResultEmailParams
 ): Promise<void> {
-  const transporter = createTransporter();
   const from =
     process.env.SMTP_FROM?.trim() ||
     `Loksewa Quiz Portal <${process.env.SMTP_USER}>`;
@@ -246,10 +248,60 @@ export async function sendQuizResultEmail(
     ),
   ].join("\n");
 
+  const subject = `Loksewa ${config.shortLabel} Result (${params.examDate}) — Score: ${scoreResult.score.toFixed(1)}/${scoreResult.fullMarks}`;
+  const webhookUrl = process.env.EMAIL_WEBHOOK_URL?.trim();
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+
+  if (webhookUrl) {
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: process.env.EMAIL_WEBHOOK_SECRET?.trim() || undefined,
+        to: params.toEmail,
+        subject,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      throw new Error(`Email webhook failed (${res.status}): ${errBody.slice(0, 200)}`);
+    }
+    return;
+  }
+
+  if (resendApiKey) {
+    const resendFrom =
+      process.env.RESEND_FROM?.trim() || "onboarding@resend.dev";
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: resendFrom,
+        to: [params.toEmail],
+        subject,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      throw new Error(`Resend API error (${res.status}): ${errBody.slice(0, 200)}`);
+    }
+    return;
+  }
+
+  const transporter = createTransporter();
   await transporter.sendMail({
     from,
     to: params.toEmail,
-    subject: `Loksewa ${config.shortLabel} Result (${params.examDate}) — Score: ${scoreResult.score.toFixed(1)}/${scoreResult.fullMarks}`,
+    subject,
     text,
     html,
   });

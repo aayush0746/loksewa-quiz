@@ -201,6 +201,7 @@ export function QuizPortal({
             attemptId: activeQuiz.attemptId,
             reason,
           }),
+          signal: AbortSignal.timeout(20_000),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -213,6 +214,7 @@ export function QuizPortal({
         setErrorMessage(
           err instanceof Error ? err.message : "Failed to submit quiz"
         );
+        await fetchStatus(activeQuiz.module);
       } finally {
         setSubmittingQuiz(false);
       }
