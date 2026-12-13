@@ -12,7 +12,6 @@ import {
 } from "../src/lib/syllabus";
 import { FALLBACK_QUESTION_BANK } from "../src/lib/fallback-questions";
 import { HA_5TH_FALLBACK_QUESTION_BANK } from "../src/lib/fallback-questions-ha5";
-import { buildHa5UniqueQuotas } from "../src/lib/gemini-questions";
 
 // 1. Verify 4th Level (AHW) unit quotas sum to 20 shared + 30 unique = 50
 const ahwShared = SYLLABUS_UNITS.reduce((acc, u) => acc + u.sharedQuota, 0);
@@ -32,7 +31,7 @@ for (const unit of SYLLABUS_UNITS) {
   );
 }
 
-// 2. Verify 5th Level (HA) unit quotas match PDF Page 1 weights (4,10,2,2,4,2,4,4,2,2,4,2,2,4,2 = 50; 10 shared + 40 unique)
+// 2. Verify 5th Level (HA) unit quotas match 17654376609248_HA GANDAKI Final 5th level.pdf
 const haShared = HA_5TH_SYLLABUS_UNITS.reduce(
   (acc, u) => acc + u.sharedQuota,
   0
@@ -43,38 +42,32 @@ const haUnique = HA_5TH_SYLLABUS_UNITS.reduce(
 );
 assert.equal(
   HA_5TH_SYLLABUS_UNITS.length,
-  16,
-  "Expected 16 HA 5th syllabus units"
+  17,
+  "Expected 17 HA 5th sections (Part I A, Part I B, Part II Units 1-15)"
 );
 assert.equal(haShared, 10, "HA 5th shared quota must equal 10");
 assert.equal(haUnique, 40, "HA 5th unique quota must equal 40");
 assert.equal(haShared + haUnique, MODULE_CONFIGS.HA_5TH.totalQuestions);
 
-const expectedHaPdfCounts = [4, 10, 2, 2, 4, 2, 4, 4, 2, 2, 4, 2, 2, 4, 2, 0];
+const expectedHaPdfCounts = [
+  10, 10,
+  4, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 1, 1, 2, 1,
+];
 for (let i = 0; i < HA_5TH_SYLLABUS_UNITS.length; i++) {
   const unit = HA_5TH_SYLLABUS_UNITS[i];
   const unitTotal = unit.sharedQuota + unit.uniqueQuota;
   assert.equal(
     unitTotal,
     expectedHaPdfCounts[i],
-    `HA 5th Unit ${unit.unitNumber} must match PDF Page 1 weight (${expectedHaPdfCounts[i]})`
+    `HA 5th section ${unit.unitNumber} must match PDF weight (${expectedHaPdfCounts[i]})`
   );
   const count = HA_5TH_FALLBACK_QUESTION_BANK.filter(
     (q) => q.unitNumber === unit.unitNumber
   ).length;
   assert.ok(
-    count >= unit.sharedQuota + unit.uniqueQuota,
-    `HA 5th Unit ${unit.unitNumber} fallback count (${count}) must be >= ${unit.sharedQuota + unit.uniqueQuota}`
+    count >= unitTotal,
+    `HA 5th section ${unit.unitNumber} fallback count (${count}) must be >= ${unitTotal}`
   );
-}
-
-// 2b. Verify periodic Unit 16 inclusion preserves 40 unique questions
-for (const u16Count of [0, 1, 2] as const) {
-  const q = buildHa5UniqueQuotas(u16Count);
-  const totalUnique = q.reduce((acc, item) => acc + item.count, 0);
-  const actual16 = q.find((item) => item.unitNumber === 16)?.count ?? 0;
-  assert.equal(totalUnique, 40, `Unique total must remain 40 for u16=${u16Count}`);
-  assert.equal(actual16, u16Count);
 }
 
 // 3. Verify portal is always open 24/7 across morning, evening, and night NPT

@@ -131,9 +131,11 @@ async function generateWithGemini(params: {
       : "";
 
   const pyqDirective = config.pyqFocus
-    ? `\nIMPORTANT EXAM FOCUS (5th Level Health Assistant):
-- Prioritize **Loksewa / PSC Nepal Previous Year Questions (PYQs)** (Federal PSC & Provincial PSC HA 5th Level) and **high-yield, frequently tested exam questions**.
-- Include classic Nepal public health milestones, acts/dates (Nepal Health Service Act 2053 & Regulation 2055, NHPC Act 2053 & Regulation 2056), IMCI/EPI/TB/Leprosy/Kala-azar/Malaria protocols, clinical triads, emergency management, and exact cutoffs.`
+    ? `\nIMPORTANT EXAM STRUCTURE & PYQ FOCUS (5th Level HA / Cold Chain Supervisor — Gandaki Province):
+- Unit 1 (Part I A) = General Awareness (Nepal geography/history/plans/Gandaki/constitution Parts 1-5/UN/SAARC/BIMSTEC/GEDSI).
+- Unit 2 (Part I B) = Public Management (Office Mgmt/Darta-Chalani/Tippani, Civil Service & Local Service Acts, Local Govt Operation Act 2074, Corruption Act 2059, CIAA/PSC, Budget/Audit, Citizen Charter, Office IT).
+- Units 3–17 (Part II Units 1–15) = Job-Based Health Inspection Knowledge (Nepal public health programs, Cold Chain/HMIS, Health structure, FCHV/CDP, Epidemiology incl. SHAPU/High Altitude/Monkeypox, Sanitation, Child health, General Medicine, First Aid/CPR BLS-ACLS/Triage, Skin, Surgery/Local Anesthesia, ENT, Oral/Mental health, Reproductive health, Acts & Regulations incl. Public Health Service Act 2075 & Health Insurance Act 2074).
+- Prioritize authentic Nepal PSC / Loksewa PYQs and high-yield exam questions.`
     : "";
 
   const batchDescription =
@@ -374,61 +376,16 @@ export async function generateDailySharedQuestions(
   }
 }
 
-/**
- * Builds per-unit quotas for unique questions. For HA_5TH, periodically shifts
- * 1 or 2 slots from high-weight units into Unit 16 (Acts, Regulations & Lab)
- * while preserving the 40-unique / 50-total exam size.
- */
-export function buildHa5UniqueQuotas(
-  unit16Count?: 0 | 1 | 2
-): { unitNumber: number; count: number }[] {
-  const config = getModuleConfig("HA_5TH");
-  const quotas = config.units.map((u) => ({
-    unitNumber: u.unitNumber,
-    count: u.uniqueQuota,
-  }));
-
-  const countToInclude =
-    unit16Count ??
-    (() => {
-      const roll = Math.random();
-      if (roll < 0.5) return 0;
-      return roll < 0.75 ? 1 : 2;
-    })();
-
-  if (countToInclude === 0) return quotas;
-
-  const u2 = quotas.find((q) => q.unitNumber === 2);
-  const u16 = quotas.find((q) => q.unitNumber === 16);
-  if (u2 && u16 && u2.count > 1) {
-    u2.count -= 1;
-    u16.count += 1;
-  }
-
-  if (countToInclude === 2) {
-    const u1 = quotas.find((q) => q.unitNumber === 1);
-    if (u1 && u16 && u1.count > 1) {
-      u1.count -= 1;
-      u16.count += 1;
-    }
-  }
-
-  return quotas;
-}
-
 export async function generateUniqueCandidateQuestions(
   examDate: string,
   sharedQuestionTexts: string[],
   quizModule: QuizModuleId = "AHW_4TH"
 ): Promise<GeneratedMcqWithSource[]> {
   const config = getModuleConfig(quizModule);
-  const quotas =
-    quizModule === "HA_5TH"
-      ? buildHa5UniqueQuotas()
-      : config.units.map((u) => ({
-          unitNumber: u.unitNumber,
-          count: u.uniqueQuota,
-        }));
+  const quotas = config.units.map((u) => ({
+    unitNumber: u.unitNumber,
+    count: u.uniqueQuota,
+  }));
 
   const avoidStems = new Set(
     sharedQuestionTexts.map((t) => t.toLowerCase().trim())

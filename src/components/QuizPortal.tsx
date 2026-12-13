@@ -1037,9 +1037,8 @@ function SyllabusAccordion({
                 Unit {unit.unitNumber}: {unit.title}
               </div>
               <div className="text-[11px] text-slate-500 mb-1.5">
-                {unit.sharedQuota + unit.uniqueQuota > 0
-                  ? `${unit.sharedQuota} shared + ${unit.uniqueQuota} unique = ${unit.sharedQuota + unit.uniqueQuota} Qs`
-                  : "Sometimes included (1–2 Qs) & via Units 3 & 9"}
+                {unit.sharedQuota} shared + {unit.uniqueQuota} unique ={" "}
+                {unit.sharedQuota + unit.uniqueQuota} Qs
               </div>
               <ul className="text-xs text-slate-600 space-y-0.5 list-disc pl-4">
                 {unit.topics.slice(0, 4).map((t, i) => (
