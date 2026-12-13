@@ -153,36 +153,39 @@ export async function ensureDailySharedWindow(
         quizModule
       );
 
-      await prisma.$transaction(async (tx) => {
-        const verifyCount = await tx.question.count({
-          where: { dailyWindowId: windowRow.id, isShared: true },
-        });
-        if (verifyCount >= sharedNeeded) return;
+      await prisma.$transaction(
+        async (tx) => {
+          const verifyCount = await tx.question.count({
+            where: { dailyWindowId: windowRow.id, isShared: true },
+          });
+          if (verifyCount >= sharedNeeded) return;
 
-        await tx.question.createMany({
-          data: sharedMcqs.slice(0, sharedNeeded).map((q) => ({
-            dailyWindowId: windowRow.id,
-            module: quizModule,
-            isShared: true,
-            unitNumber: q.unitNumber,
-            unitName: q.unitName,
-            topic: q.topic,
-            questionText: q.questionText,
-            optionA: q.optionA,
-            optionB: q.optionB,
-            optionC: q.optionC,
-            optionD: q.optionD,
-            correctOption: q.correctOption,
-            explanation: q.explanation,
-            source: q.source,
-          })),
-        });
+          await tx.question.createMany({
+            data: sharedMcqs.slice(0, sharedNeeded).map((q) => ({
+              dailyWindowId: windowRow.id,
+              module: quizModule,
+              isShared: true,
+              unitNumber: q.unitNumber,
+              unitName: q.unitName,
+              topic: q.topic,
+              questionText: q.questionText,
+              optionA: q.optionA,
+              optionB: q.optionB,
+              optionC: q.optionC,
+              optionD: q.optionD,
+              correctOption: q.correctOption,
+              explanation: q.explanation,
+              source: q.source,
+            })),
+          });
 
-        await tx.dailyExamWindow.update({
-          where: { id: windowRow.id },
-          data: { status: "READY" },
-        });
-      });
+          await tx.dailyExamWindow.update({
+            where: { id: windowRow.id },
+            data: { status: "READY" },
+          });
+        },
+        { maxWait: 10_000, timeout: 25_000 }
+      );
 
       return windowRow.id;
     })().finally(() => {
@@ -267,18 +270,33 @@ export async function finalizeAttemptAndSendEmail(
     });
   }
 
-  await prisma.$transaction(
-    attempt.questions.map((aq) =>
-      prisma.attemptQuestion.update({
-        where: { id: aq.id },
-        data: {
-          isCorrect: aq.selectedOption
-            ? aq.selectedOption === aq.question.correctOption
-            : null,
-        },
-      })
+  const correctIds = attempt.questions
+    .filter(
+      (aq) =>
+        aq.selectedOption !== null &&
+        aq.selectedOption === aq.question.correctOption
     )
-  );
+    .map((aq) => aq.id);
+  const wrongIds = attempt.questions
+    .filter(
+      (aq) =>
+        aq.selectedOption !== null &&
+        aq.selectedOption !== aq.question.correctOption
+    )
+    .map((aq) => aq.id);
+
+  if (correctIds.length > 0) {
+    await prisma.attemptQuestion.updateMany({
+      where: { id: { in: correctIds } },
+      data: { isCorrect: true },
+    });
+  }
+  if (wrongIds.length > 0) {
+    await prisma.attemptQuestion.updateMany({
+      where: { id: { in: wrongIds } },
+      data: { isCorrect: false },
+    });
+  }
 
   try {
     await sendQuizResultEmail({
@@ -521,11 +539,10 @@ export async function startOrResumeAttempt(
     new Date(windowState.windowCloseAtIso)
   );
 
-  const createdAttempt = await prisma.$transaction(async (tx) => {
-    const createdUnique = [];
-    for (const uq of uniqueMcqs.slice(0, config.uniqueQuestionsCount)) {
-      const q = await tx.question.create({
-        data: {
+  const createdAttempt = await prisma.$transaction(
+    async (tx) => {
+      const createdUnique = await tx.question.createManyAndReturn({
+        data: uniqueMcqs.slice(0, config.uniqueQuestionsCount).map((uq) => ({
           dailyWindowId: dailyWindow.id,
           module: quizModule,
           isShared: false,
@@ -540,47 +557,47 @@ export async function startOrResumeAttempt(
           correctOption: uq.correctOption,
           explanation: uq.explanation,
           source: uq.source,
+        })),
+      });
+
+      const combined = shuffleArray([
+        ...sharedQuestions.map((q) => ({ question: q, isShared: true })),
+        ...createdUnique.map((q) => ({ question: q, isShared: false })),
+      ]);
+
+      const attempt = await tx.quizAttempt.create({
+        data: {
+          userId,
+          dailyWindowId: dailyWindow.id,
+          examDate: windowState.examDate,
+          module: quizModule,
+          status: "IN_PROGRESS",
+          startedAt: now,
+          deadlineAt,
         },
       });
-      createdUnique.push(q);
-    }
 
-    const combined = shuffleArray([
-      ...sharedQuestions.map((q) => ({ question: q, isShared: true })),
-      ...createdUnique.map((q) => ({ question: q, isShared: false })),
-    ]);
+      await tx.attemptQuestion.createMany({
+        data: combined.map((item, idx) => ({
+          attemptId: attempt.id,
+          questionId: item.question.id,
+          orderIndex: idx,
+          isSharedQuestion: item.isShared,
+        })),
+      });
 
-    const attempt = await tx.quizAttempt.create({
-      data: {
-        userId,
-        dailyWindowId: dailyWindow.id,
-        examDate: windowState.examDate,
-        module: quizModule,
-        status: "IN_PROGRESS",
-        startedAt: now,
-        deadlineAt,
-      },
-    });
-
-    await tx.attemptQuestion.createMany({
-      data: combined.map((item, idx) => ({
-        attemptId: attempt.id,
-        questionId: item.question.id,
-        orderIndex: idx,
-        isSharedQuestion: item.isShared,
-      })),
-    });
-
-    return tx.quizAttempt.findUniqueOrThrow({
-      where: { id: attempt.id },
-      include: {
-        questions: {
-          orderBy: { orderIndex: "asc" },
-          include: { question: true },
+      return tx.quizAttempt.findUniqueOrThrow({
+        where: { id: attempt.id },
+        include: {
+          questions: {
+            orderBy: { orderIndex: "asc" },
+            include: { question: true },
+          },
         },
-      },
-    });
-  });
+      });
+    },
+    { maxWait: 10_000, timeout: 25_000 }
+  );
 
   return {
     kind: "IN_PROGRESS",
