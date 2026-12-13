@@ -829,7 +829,7 @@ export function QuizPortal({
             </div>
 
             {!attemptState.emailSent && (
-              <div className="space-y-3">
+              <div className="space-y-3 mb-5">
                 {attemptState.emailError && (
                   <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2.5">
                     SMTP note: {attemptState.emailError}
@@ -848,6 +848,23 @@ export function QuizPortal({
                 </button>
               </div>
             )}
+
+            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
+                Ready for another practice set? Start a fresh{" "}
+                {moduleConfig.shortLabel} quiz now.
+              </p>
+              <button
+                type="button"
+                disabled={startingQuiz}
+                onClick={handleStartOrResume}
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition cursor-pointer"
+              >
+                {startingQuiz
+                  ? `Preparing ${moduleConfig.totalQuestions} Questions...`
+                  : `Take Another ${moduleConfig.shortLabel} Quiz`}
+              </button>
+            </div>
           </div>
         ) : (
           /* Signed In, Window Open, Ready to Start */

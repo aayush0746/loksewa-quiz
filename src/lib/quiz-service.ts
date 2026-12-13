@@ -467,14 +467,13 @@ export async function startOrResumeAttempt(
 
   const config = getModuleConfig(quizModule);
 
-  const existing = await prisma.quizAttempt.findUnique({
+  const existing = await prisma.quizAttempt.findFirst({
     where: {
-      userId_examDate_module: {
-        userId,
-        examDate: windowState.examDate,
-        module: quizModule,
-      },
+      userId,
+      module: quizModule,
+      status: "IN_PROGRESS",
     },
+    orderBy: { startedAt: "desc" },
     include: {
       user: true,
       questions: {
@@ -485,10 +484,6 @@ export async function startOrResumeAttempt(
   });
 
   if (existing) {
-    if (existing.status !== "IN_PROGRESS") {
-      return buildSubmittedSummary(existing);
-    }
-
     return {
       kind: "IN_PROGRESS",
       module: quizModule,

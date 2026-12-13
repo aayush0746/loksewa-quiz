@@ -29,14 +29,12 @@ export async function GET(req: NextRequest) {
 
     await finalizeExpiredAttempts(session.user.id);
 
-    const attempt = await prisma.quizAttempt.findUnique({
+    const attempt = await prisma.quizAttempt.findFirst({
       where: {
-        userId_examDate_module: {
-          userId: session.user.id,
-          examDate: windowState.examDate,
-          module: quizModule,
-        },
+        userId: session.user.id,
+        module: quizModule,
       },
+      orderBy: { startedAt: "desc" },
       include: {
         user: { select: { email: true } },
         questions: {

@@ -106,7 +106,7 @@ model QuizAttempt {
   emailError      String?
   questions       AttemptQuestion[]
 
-  @@unique([userId, examDate, module])
+  @@index([userId, module, startedAt])
   @@index([status, deadlineAt])
   @@index([dailyWindowId])
 }
