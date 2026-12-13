@@ -641,17 +641,17 @@ export function QuizPortal({
               <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="mb-4">
-                    <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">
+                    <span className="text-sm sm:text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 sm:px-2.5 rounded">
                       Question {currentQuestion.orderNumber} of{" "}
                       {activeQuiz.questions.length}
                     </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-medium text-slate-900 leading-relaxed mb-5">
+                  <h3 className="text-[19px] sm:text-xl font-medium text-slate-900 leading-relaxed mb-5">
                     {currentQuestion.questionText}
                   </h3>
 
-                  <div className="space-y-2.5">
+                  <div className="space-y-3 sm:space-y-2.5">
                     {(["A", "B", "C", "D"] as OptionKey[]).map((key) => {
                       const optionText =
                         key === "A"
@@ -673,14 +673,14 @@ export function QuizPortal({
                               isSelected ? null : key
                             )
                           }
-                          className={`w-full text-left p-3.5 rounded-lg border text-sm transition flex items-start gap-3 cursor-pointer ${
+                          className={`w-full text-left p-4 sm:p-3.5 rounded-lg border text-[17px] sm:text-base leading-relaxed transition flex items-start gap-3.5 sm:gap-3 cursor-pointer ${
                             isSelected
                               ? "border-blue-600 bg-blue-50 text-slate-900 font-medium"
                               : "border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700"
                           }`}
                         >
                           <span
-                            className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-semibold border ${
+                            className={`w-7 h-7 sm:w-6 sm:h-6 rounded-full shrink-0 flex items-center justify-center text-sm sm:text-xs font-semibold border mt-0.5 ${
                               isSelected
                                 ? "bg-blue-600 text-white border-blue-600"
                                 : "bg-white text-slate-600 border-slate-300"
@@ -688,7 +688,7 @@ export function QuizPortal({
                           >
                             {key}
                           </span>
-                          <span className="pt-0.5">{optionText}</span>
+                          <span className="pt-0.5 leading-relaxed">{optionText}</span>
                         </button>
                       );
                     })}
@@ -700,7 +700,7 @@ export function QuizPortal({
                     type="button"
                     disabled={currentIndex === 0}
                     onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-slate-700 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-base sm:text-sm font-medium text-slate-700 px-3.5 py-2.5 sm:px-3 sm:py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     Previous
@@ -710,7 +710,7 @@ export function QuizPortal({
                     <button
                       type="button"
                       onClick={() => handleSelectOption(currentQuestion, null)}
-                      className="text-xs font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                      className="text-sm sm:text-xs font-medium text-slate-500 hover:text-slate-800 underline cursor-pointer"
                     >
                       Clear selection
                     </button>
@@ -724,7 +724,7 @@ export function QuizPortal({
                         Math.min(activeQuiz.questions.length - 1, i + 1)
                       )
                     }
-                    className="inline-flex items-center gap-1 text-sm font-medium text-slate-700 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-base sm:text-sm font-medium text-slate-700 px-3.5 py-2.5 sm:px-3 sm:py-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
                   >
                     Next
                     <ChevronRight className="w-4 h-4" />
@@ -745,7 +745,7 @@ export function QuizPortal({
                         key={q.attemptQuestionId}
                         type="button"
                         onClick={() => setCurrentIndex(idx)}
-                        className={`h-8 rounded text-xs font-semibold transition cursor-pointer ${
+                        className={`h-10 sm:h-8 rounded text-sm sm:text-xs font-semibold transition cursor-pointer ${
                           isCurrent
                             ? "ring-2 ring-blue-600 ring-offset-1 bg-slate-900 text-white"
                             : isAnswered
