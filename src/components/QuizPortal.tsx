@@ -640,14 +640,10 @@ export function QuizPortal({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="mb-4">
                     <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded">
                       Question {currentQuestion.orderNumber} of{" "}
                       {activeQuiz.questions.length}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      Unit {currentQuestion.unitNumber}:{" "}
-                      {currentQuestion.unitName}
                     </span>
                   </div>
 
