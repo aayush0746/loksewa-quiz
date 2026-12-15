@@ -417,7 +417,7 @@ export function QuizPortal({
   const currentQuestion = activeQuiz?.questions[currentIndex] ?? null;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex-1 flex flex-col">
       {/* Top Bar */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
