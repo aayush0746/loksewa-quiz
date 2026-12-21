@@ -926,11 +926,6 @@ export function QuizPortal({
                   • <strong>Auto-submit</strong> after{" "}
                   {moduleConfig.durationMinutes} minutes.
                 </li>
-                <li>
-                  • Score is <strong>not shown on screen</strong> — your result
-                  is emailed directly to{" "}
-                  <span className="font-medium">{session.user.email}</span>.
-                </li>
               </ul>
 
               <button
