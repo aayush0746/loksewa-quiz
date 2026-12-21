@@ -30,6 +30,7 @@ import type {
   ClientQuizQuestion,
   SubmittedQuizPayload,
 } from "@/lib/quiz-service";
+import { withBasePath } from "@/lib/site-url";
 
 type AttemptStatusSummary =
   | { kind: "NOT_STARTED" }
@@ -143,7 +144,7 @@ export function QuizPortal({
   const fetchStatus = useCallback(
     async (mod: QuizModuleId = selectedModule) => {
       try {
-        const res = await fetch(`/api/quiz/status?module=${mod}`, {
+        const res = await fetch(withBasePath(`/api/quiz/status?module=${mod}`), {
           cache: "no-store",
         });
         if (!res.ok) throw new Error("Unable to fetch exam portal status");
@@ -164,7 +165,9 @@ export function QuizPortal({
   useEffect(() => {
     if (authStatus === "loading") return;
     let cancelled = false;
-    fetch(`/api/quiz/status?module=${selectedModule}`, { cache: "no-store" })
+    fetch(withBasePath(`/api/quiz/status?module=${selectedModule}`), {
+      cache: "no-store",
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error("Unable to fetch exam portal status");
         return (await res.json()) as StatusResponse;
@@ -197,7 +200,7 @@ export function QuizPortal({
       setErrorMessage(null);
 
       try {
-        const res = await fetch("/api/quiz/submit", {
+        const res = await fetch(withBasePath("/api/quiz/submit"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -281,7 +284,7 @@ export function QuizPortal({
     autoSubmittedRef.current = false;
 
     try {
-      const res = await fetch("/api/quiz/start", {
+      const res = await fetch(withBasePath("/api/quiz/start"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ module: selectedModule }),
@@ -350,7 +353,7 @@ export function QuizPortal({
     setSaveMessage("Saving...");
 
     try {
-      const res = await fetch("/api/quiz/answer", {
+      const res = await fetch(withBasePath("/api/quiz/answer"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -392,7 +395,7 @@ export function QuizPortal({
     setRetryingEmail(true);
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/quiz/retry-email", {
+      const res = await fetch(withBasePath("/api/quiz/retry-email"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ attemptId }),
