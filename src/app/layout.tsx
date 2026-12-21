@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 
 const siteUrl = getSiteUrl();
 const siteTitle =
-  "Gandaki Loksewa Quiz | AHW 4th & HA 5th Level First Paper Mock Test";
+  "Gandaki Loksewa Quiz | Federal & All 7 Provinces AHW 4th & HA 5th Mock Test";
 const siteDescription =
-  "Gandaki Loksewa Quiz — Free 24/7 online First Paper mock exam for Gandaki Province Public Service Commission (PPSC) 4th Level AHW and 5th Level Health Assistant (HA). Practice 50 syllabus-aligned MCQs (Nepali Part I & English Part II for HA 5th), 45-minute timer, and instant Gmail scorecard.";
+  "Free 24/7 online First Paper mock exam for Nepal Federal (Lok Sewa Aayog) and all 7 Provinces (Gandaki, Koshi, Madhesh, Bagmati, Lumbini, Karnali, Sudurpashchim) — 4th Level AHW and 5th Level Health Assistant (HA). 50 syllabus-aligned MCQs, 45-minute timer, and instant Gmail scorecard.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

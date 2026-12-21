@@ -10,7 +10,7 @@ import {
 } from "./time-window";
 import { calculateQuizScore, type OptionKey } from "./scoring";
 import { sendQuizResultEmail } from "./mailer";
-import { getModuleConfig, type QuizModuleId } from "./syllabus";
+import { getModuleConfig, getUnitByNumber, type QuizModuleId } from "./syllabus";
 
 export interface ClientQuizQuestion {
   attemptQuestionId: string;
@@ -551,15 +551,32 @@ export async function startOrResumeAttempt(
         ...sharedQuestions.map((q) => ({ question: q, isShared: true })),
         ...createdUnique.map((q) => ({ question: q, isShared: false })),
       ];
-      // For HA_5TH keep Part I (Units 1-2, Nepali) as Q1-Q20 and Part II (Units 3-17, English) as Q21-Q50,
-      // shuffling shared and unique questions within each part.
+      // For HA_5TH keep Part I (Units 1-2, Nepali) as Q1-Q20 and Part II (Units 3-17, English) as Q21-Q50.
+      // For other part-split modules, order Part/Group 1 questions first, then Part/Group 2, shuffling within each group.
       const combined =
         quizModule === "HA_5TH"
           ? [
               ...shuffleArray(allPool.filter((i) => i.question.unitNumber <= 2)),
               ...shuffleArray(allPool.filter((i) => i.question.unitNumber >= 3)),
             ]
-          : shuffleArray(allPool);
+          : config.hasPartSplit
+            ? [
+                ...shuffleArray(
+                  allPool.filter(
+                    (i) =>
+                      getUnitByNumber(i.question.unitNumber, quizModule)
+                        .partGroup === 1
+                  )
+                ),
+                ...shuffleArray(
+                  allPool.filter(
+                    (i) =>
+                      getUnitByNumber(i.question.unitNumber, quizModule)
+                        .partGroup !== 1
+                  )
+                ),
+              ]
+            : shuffleArray(allPool);
 
       const attempt = await tx.quizAttempt.create({
         data: {

@@ -6,6 +6,7 @@ import {
 } from "./syllabus";
 import { FALLBACK_QUESTION_BANK, type GeneratedMcq } from "./fallback-questions";
 import { HA_5TH_FALLBACK_QUESTION_BANK } from "./fallback-questions-ha5";
+import { getFallbackBankForModule } from "./fallback-questions-extra";
 import type { OptionKey } from "./scoring";
 
 export interface GeneratedMcqWithSource extends GeneratedMcq {
@@ -15,9 +16,9 @@ export interface GeneratedMcqWithSource extends GeneratedMcq {
 const VALID_OPTIONS = new Set<OptionKey>(["A", "B", "C", "D"]);
 
 function getFallbackBank(quizModule: QuizModuleId): GeneratedMcq[] {
-  return quizModule === "HA_5TH"
-    ? HA_5TH_FALLBACK_QUESTION_BANK
-    : FALLBACK_QUESTION_BANK;
+  if (quizModule === "HA_5TH") return HA_5TH_FALLBACK_QUESTION_BANK;
+  if (quizModule === "AHW_4TH") return FALLBACK_QUESTION_BANK;
+  return getFallbackBankForModule(quizModule);
 }
 
 function pickRandomSubtopics(topics: string[], count: number): string[] {
@@ -118,7 +119,15 @@ async function generateWithGemini(params: {
     .map((q) => {
       const unit = getUnitByNumber(q.unitNumber, params.quizModule);
       const focusTopics = pickRandomSubtopics(unit.topics, 3).join("; ");
-      return `- Unit ${unit.unitNumber} (${unit.title}): Generate EXACTLY ${q.count} MCQs. Focus areas: ${focusTopics}`;
+      const langTag =
+        params.quizModule !== "AHW_4TH" && params.quizModule !== "HA_5TH"
+          ? unit.language === "ne"
+            ? " [MEDIUM: FORMAL NEPALI DEVANAGARI SCRIPT ONLY]"
+            : unit.language === "mixed"
+              ? " [MEDIUM: Bilingual / Mixed English & Nepali per unit topics]"
+              : " [MEDIUM: STANDARD ENGLISH ONLY]"
+          : "";
+      return `- Unit ${unit.unitNumber} (${unit.title}): Generate EXACTLY ${q.count} MCQs.${langTag} Focus areas: ${focusTopics}`;
     })
     .join("\n");
 
@@ -130,13 +139,18 @@ async function generateWithGemini(params: {
           .join("\n")}`
       : "";
 
-  const pyqDirective = config.pyqFocus
-    ? `\nIMPORTANT EXAM STRUCTURE & STRICT LANGUAGE RULES (5th Level HA / Cold Chain Supervisor — Gandaki Province):
+  const pyqDirective =
+    params.quizModule === "HA_5TH"
+      ? `\nIMPORTANT EXAM STRUCTURE & STRICT LANGUAGE RULES (5th Level HA / Cold Chain Supervisor — Gandaki Province):
 - **Unit 1 — Part I (A): General Awareness (सामान्य ज्ञान):** MUST BE WRITTEN IN FORMAL NEPALI (DEVANAGARI SCRIPT — नेपाली भाषामा) for questionText, optionA, optionB, optionC, optionD, and explanation (acronyms like GEDSI/SAARC/WHO may appear in brackets for clarity). Topics: Nepal geography, history, periodic plans & Gandaki plan, environment/climate, science/tech, health GK, Constitution Parts 1–5 & Schedules, federal governance, UN, SAARC/BIMSTEC/ASEAN/EU, current affairs, GEDSI.
 - **Unit 2 — Part I (B): Public Management (सार्वजनिक व्यवस्थापन):** MUST BE WRITTEN IN FORMAL NEPALI (DEVANAGARI SCRIPT — नेपाली भाषामा) for questionText, optionA, optionB, optionC, optionD, and explanation. Topics: Office Mgmt/दर्ता-चलानी/टिप्पणी/अभिलेख/खरिद/Office IT, Civil Service & Gandaki/Local Service Acts, Local Govt Operation Act 2074, Corruption Act 2059, CIAA/PSC, Budget/Audit, Citizen Charter, Management & Human Values.
 - **Units 3–17 — Part II (Units 1–15): Job-Based Knowledge:** MUST BE WRITTEN IN STANDARD ENGLISH ONLY for questionText, optionA, optionB, optionC, optionD, and explanation. Topics: Nepal public health programs, Cold Chain/HMIS, Health structure, FCHV/CDP, Epidemiology incl. SHAPU/High Altitude/Monkeypox, Sanitation, Child health, General Medicine, First Aid/CPR BLS-ACLS/Triage, Skin, Surgery/Local Anesthesia, ENT, Oral/Mental health, Reproductive health, Acts & Regulations incl. Public Health Service Act 2075 & Health Insurance Act 2074.
 - Prioritize authentic Nepal PSC / Loksewa PYQs and high-yield exam questions.`
-    : "";
+      : params.quizModule === "AHW_4TH"
+        ? ""
+        : `\nIMPORTANT EXAM STRUCTURE & LANGUAGE RULES (${config.badgeLabel} — ${config.commission}):
+- Strictly follow each unit's [MEDIUM: ...] directive above: Units marked NEPALI DEVANAGARI MUST have questionText, optionA–D, and explanation in formal Nepali (Devanagari script); Units marked STANDARD ENGLISH MUST be written in English ONLY; Mixed units should match their English/Nepali subtopics.
+- Prioritize authentic Nepal Loksewa / PPSC PYQs and high-yield syllabus questions tailored specifically to ${config.commission} (${config.jurisdiction} acts, geography, health system organograms, and national protocols).`;
 
   const batchDescription =
     params.mode === "SHARED"
@@ -154,11 +168,17 @@ Generate EXACTLY ${totalExpected} high-quality, medically accurate, unambiguous 
 ${unitInstructions}
 
 Rules:
-1. Language: ${config.pyqFocus ? "STRICTLY follow the per-unit language rule above (Nepali Devanagari ONLY for Units 1 & 2; English ONLY for Units 3–17)." : "Clear standard English medical/public-health terminology as used in Nepal PSC exams."}
+1. Language: ${
+    params.quizModule === "HA_5TH"
+      ? "STRICTLY follow the per-unit language rule above (Nepali Devanagari ONLY for Units 1 & 2; English ONLY for Units 3–17)."
+      : params.quizModule === "AHW_4TH"
+        ? "Clear standard English medical/public-health terminology as used in Nepal PSC exams."
+        : "STRICTLY follow each unit's [MEDIUM: ...] label above (Nepali Devanagari for Nepali units, standard English for English units)."
+  }
 2. Each question must have 4 plausible, distinct options (optionA, optionB, optionC, optionD) and one unambiguously correct option ("A", "B", "C", or "D").
 3. Vary the correctOption evenly across A, B, C, and D.
 4. Include a concise 1-2 sentence explanation for every question.
-5. Respect Nepal-specific public health context where applicable (e.g., CB-IMNCI, IHMIS/DHIS-2/eLMIS, Nepal VBD programs, FCHV/PHC-ORC, Health Post/PHCC/Local Government structure, Gandaki Province MoHP).
+5. Respect Nepal-specific public health context and ${config.commission} regional context where applicable (e.g., CB-IMNCI, IHMIS/DHIS-2/eLMIS, Nepal VBD programs, FCHV/PHC-ORC, Health Post/PHCC/Local Government structure).
 ${avoidBlock}`;
 
   let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null =

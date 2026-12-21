@@ -9,9 +9,11 @@ import {
   HA_5TH_SYLLABUS_UNITS,
   MODULE_CONFIGS,
   SYLLABUS_UNITS,
+  type QuizModuleId,
 } from "../src/lib/syllabus";
 import { FALLBACK_QUESTION_BANK } from "../src/lib/fallback-questions";
 import { HA_5TH_FALLBACK_QUESTION_BANK } from "../src/lib/fallback-questions-ha5";
+import { getFallbackBankForModule } from "../src/lib/fallback-questions-extra";
 
 // 1. Verify 4th Level (AHW) unit quotas sum to 20 shared + 30 unique = 50
 const ahwShared = SYLLABUS_UNITS.reduce((acc, u) => acc + u.sharedQuota, 0);
@@ -190,4 +192,35 @@ const haPass = calculateQuizScore(
 assert.equal(haPass.score, 40);
 assert.equal(haPass.passed, true);
 
-console.log("All 4th & 5th level verification assertions passed!");
+// 5. Verify all 13 new Federal & Provincial modules sum to 50 and satisfy fallback & language constraints
+const allModuleIds = Object.keys(MODULE_CONFIGS) as QuizModuleId[];
+assert.equal(allModuleIds.length, 15, "Expected 15 total modules (2 Gandaki + 13 Federal/Province)");
+
+for (const modId of allModuleIds) {
+  const cfg = MODULE_CONFIGS[modId];
+  const sumShared = cfg.units.reduce((acc, u) => acc + u.sharedQuota, 0);
+  const sumUnique = cfg.units.reduce((acc, u) => acc + u.uniqueQuota, 0);
+  assert.equal(sumShared, cfg.sharedQuestionsCount, `${modId} shared quota mismatch`);
+  assert.equal(sumUnique, cfg.uniqueQuestionsCount, `${modId} unique quota mismatch`);
+  assert.equal(sumShared + sumUnique, 50, `${modId} total must equal 50`);
+
+  const bank = getFallbackBankForModule(modId);
+  for (const unit of cfg.units) {
+    const unitQs = bank.filter((q) => q.unitNumber === unit.unitNumber);
+    const needed = unit.sharedQuota + unit.uniqueQuota;
+    assert.ok(
+      unitQs.length >= needed,
+      `${modId} Unit ${unit.unitNumber} fallback count (${unitQs.length}) < ${needed}`
+    );
+    if (unit.language === "ne") {
+      for (const q of unitQs.slice(0, needed)) {
+        assert.ok(
+          /[\u0900-\u097F]/.test(q.questionText),
+          `${modId} Nepali unit ${unit.unitNumber} fallback question must be Devanagari: ${q.questionText}`
+        );
+      }
+    }
+  }
+}
+
+console.log("All 4th & 5th level (Gandaki + Federal + 6 Provinces) verification assertions passed!");

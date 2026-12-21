@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import {
+  JURISDICTIONS,
   MODULE_CONFIGS,
   getModuleConfig,
   type ModuleConfig,
@@ -44,10 +45,6 @@ interface StatusResponse {
   attemptState: AttemptStatusSummary | null;
 }
 
-const MODULE_LIST: ModuleConfig[] = [
-  MODULE_CONFIGS.AHW_4TH,
-  MODULE_CONFIGS.HA_5TH,
-];
 
 function formatDuration(totalSeconds: number): string {
   const clamped = Math.max(0, Math.floor(totalSeconds));
@@ -429,7 +426,8 @@ export function QuizPortal({
               {moduleConfig.commission}
             </div>
             <h1 className="text-base sm:text-lg font-semibold text-slate-900">
-              Gandaki Loksewa Quiz · {moduleConfig.shortLabel}
+              {moduleConfig.jurisdiction} Loksewa Quiz ·{" "}
+              {moduleConfig.level === "4TH_AHW" ? "4th Level AHW" : "5th Level HA"}
             </h1>
           </div>
 
@@ -467,46 +465,130 @@ export function QuizPortal({
 
         {/* Module Selector (hidden during an active quiz attempt) */}
         {!activeQuiz && (
-          <div className="mb-6 bg-white border border-slate-200 rounded-xl p-3 shadow-xs">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider px-1 mb-2">
-              <Layers className="w-3.5 h-3.5" />
-              Select Exam Level Module
+          <div className="mb-6 bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs space-y-3">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider px-1 mb-2">
+                <Layers className="w-3.5 h-3.5" />
+                1. Select Province / Federal Commission
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {JURISDICTIONS.map((jur) => {
+                  const isActiveJur =
+                    moduleConfig.jurisdiction === jur.id;
+                  return (
+                    <button
+                      key={jur.id}
+                      type="button"
+                      onClick={() => {
+                        if (isActiveJur) return;
+                        const nextId =
+                          moduleConfig.level === "4TH_AHW" && jur.ahwModuleId
+                            ? jur.ahwModuleId
+                            : jur.haModuleId;
+                        handleModuleChange(nextId);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                        isActiveJur
+                          ? "bg-slate-900 text-white border-slate-900"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {jur.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {MODULE_LIST.map((mod) => {
-                const isSelected = mod.id === selectedModule;
-                return (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    onClick={() => handleModuleChange(mod.id)}
-                    className={`text-left p-3.5 rounded-lg border transition cursor-pointer ${
-                      isSelected
-                        ? "border-blue-600 bg-blue-50/70 ring-1 ring-blue-600"
-                        : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-900">
-                        {mod.shortLabel}
-                      </span>
-                      <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                          mod.pyqFocus
-                            ? "bg-purple-100 text-purple-800"
-                            : "bg-slate-100 text-slate-700"
+
+            <div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-1 mb-2">
+                2. Select Exam Level ({moduleConfig.jurisdiction})
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {(() => {
+                  const jur =
+                    JURISDICTIONS.find(
+                      (j) => j.id === moduleConfig.jurisdiction
+                    ) ?? JURISDICTIONS[0];
+                  const ahwMod = jur.ahwModuleId
+                    ? MODULE_CONFIGS[jur.ahwModuleId]
+                    : null;
+                  const haMod = MODULE_CONFIGS[jur.haModuleId];
+                  const cards: {
+                    key: string;
+                    mod: ModuleConfig | null;
+                    fallbackTitle: string;
+                  }[] = [
+                    {
+                      key: "AHW_4TH",
+                      mod: ahwMod,
+                      fallbackTitle: `${jur.label} · 4th Level AHW`,
+                    },
+                    {
+                      key: "HA_5TH",
+                      mod: haMod,
+                      fallbackTitle: `${jur.label} · 5th Level HA`,
+                    },
+                  ];
+
+                  return cards.map((card) => {
+                    if (!card.mod) {
+                      return (
+                        <div
+                          key={card.key}
+                          className="text-left p-3.5 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 opacity-70"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-slate-600">
+                              {card.fallbackTitle}
+                            </span>
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
+                              Not in PDF
+                            </span>
+                          </div>
+                          <div className="text-xs text-slate-500 mt-1">
+                            Bagmati Province AHW syllabus is not published in the uploaded PDF.
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const mod = card.mod;
+                    const isSelected = mod.id === selectedModule;
+                    return (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        onClick={() => handleModuleChange(mod.id)}
+                        className={`text-left p-3.5 rounded-lg border transition cursor-pointer ${
+                          isSelected
+                            ? "border-blue-600 bg-blue-50/70 ring-1 ring-blue-600"
+                            : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                         }`}
                       >
-                        {mod.sharedQuestionsCount} Shared +{" "}
-                        {mod.uniqueQuestionsCount} Unique
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-600 mt-1">
-                      {mod.description}
-                    </div>
-                  </button>
-                );
-              })}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-slate-900">
+                            {mod.shortLabel}
+                          </span>
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                              mod.pyqFocus
+                                ? "bg-purple-100 text-purple-800"
+                                : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {mod.sharedQuestionsCount} Shared +{" "}
+                            {mod.uniqueQuestionsCount} Unique
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-600 mt-1">
+                          {mod.description}
+                        </div>
+                      </button>
+                    );
+                  });
+                })()}
+              </div>
             </div>
           </div>
         )}

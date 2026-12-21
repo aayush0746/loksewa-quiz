@@ -1,4 +1,33 @@
-export type QuizModuleId = "AHW_4TH" | "HA_5TH";
+import { EXTRA_PROVINCE_MODULES } from "./syllabus-provinces";
+
+export type JurisdictionId =
+  | "Gandaki"
+  | "Federal"
+  | "Koshi"
+  | "Madhesh"
+  | "Bagmati"
+  | "Lumbini"
+  | "Karnali"
+  | "Sudurpashchim";
+
+export type ExamLevelId = "4TH_AHW" | "5TH_HA";
+
+export type QuizModuleId =
+  | "AHW_4TH"
+  | "HA_5TH"
+  | "FEDERAL_HA_5TH"
+  | "KOSHI_HA_5TH"
+  | "MADHESH_HA_5TH"
+  | "BAGMATI_HA_5TH"
+  | "LUMBINI_HA_5TH"
+  | "KARNALI_HA_5TH"
+  | "SUDURPASHCHIM_HA_5TH"
+  | "FEDERAL_AHW_4TH"
+  | "KOSHI_AHW_4TH"
+  | "MADHESH_AHW_4TH"
+  | "LUMBINI_AHW_4TH"
+  | "KARNALI_AHW_4TH"
+  | "SUDURPASHCHIM_AHW_4TH";
 
 export interface SyllabusUnit {
   unitNumber: number;
@@ -6,10 +35,15 @@ export interface SyllabusUnit {
   sharedQuota: number;
   uniqueQuota: number;
   topics: string[];
+  language?: "ne" | "en" | "mixed";
+  partGroup?: 1 | 2;
 }
 
 export interface ModuleConfig {
   id: QuizModuleId;
+  jurisdiction: JurisdictionId;
+  level: ExamLevelId;
+  hasPartSplit?: boolean;
   shortLabel: string;
   badgeLabel: string;
   description: string;
@@ -386,6 +420,8 @@ export const HA_5TH_SYLLABUS_UNITS: SyllabusUnit[] = [
 export const MODULE_CONFIGS: Record<QuizModuleId, ModuleConfig> = {
   AHW_4TH: {
     id: "AHW_4TH",
+    jurisdiction: "Gandaki",
+    level: "4TH_AHW",
     shortLabel: "4th Level · AHW",
     badgeLabel: "4th Level (AHW)",
     description:
@@ -412,6 +448,9 @@ export const MODULE_CONFIGS: Record<QuizModuleId, ModuleConfig> = {
   },
   HA_5TH: {
     id: "HA_5TH",
+    jurisdiction: "Gandaki",
+    level: "5TH_HA",
+    hasPartSplit: true,
     shortLabel: "5th Level · HA / Cold Chain",
     badgeLabel: "5th Level (HA / Cold Chain Supervisor)",
     description:
@@ -437,13 +476,33 @@ export const MODULE_CONFIGS: Record<QuizModuleId, ModuleConfig> = {
     pyqFocus: true,
     units: HA_5TH_SYLLABUS_UNITS,
   },
+  ...EXTRA_PROVINCE_MODULES,
 };
+
+export const JURISDICTIONS: {
+  id: JurisdictionId;
+  label: string;
+  ahwModuleId: QuizModuleId | null;
+  haModuleId: QuizModuleId;
+}[] = [
+  { id: "Gandaki", label: "Gandaki Province", ahwModuleId: "AHW_4TH", haModuleId: "HA_5TH" },
+  { id: "Federal", label: "Federal (Nepal)", ahwModuleId: "FEDERAL_AHW_4TH", haModuleId: "FEDERAL_HA_5TH" },
+  { id: "Koshi", label: "Koshi Province", ahwModuleId: "KOSHI_AHW_4TH", haModuleId: "KOSHI_HA_5TH" },
+  { id: "Madhesh", label: "Madhesh Province", ahwModuleId: "MADHESH_AHW_4TH", haModuleId: "MADHESH_HA_5TH" },
+  { id: "Bagmati", label: "Bagmati Province", ahwModuleId: null, haModuleId: "BAGMATI_HA_5TH" },
+  { id: "Lumbini", label: "Lumbini Province", ahwModuleId: "LUMBINI_AHW_4TH", haModuleId: "LUMBINI_HA_5TH" },
+  { id: "Karnali", label: "Karnali Province", ahwModuleId: "KARNALI_AHW_4TH", haModuleId: "KARNALI_HA_5TH" },
+  { id: "Sudurpashchim", label: "Sudurpashchim Province", ahwModuleId: "SUDURPASHCHIM_AHW_4TH", haModuleId: "SUDURPASHCHIM_HA_5TH" },
+];
 
 // Backward-compatible default export used by shared helpers
 export const EXAM_METADATA = MODULE_CONFIGS.AHW_4TH;
 
 export function parseQuizModule(raw?: string | null): QuizModuleId {
-  return raw === "HA_5TH" ? "HA_5TH" : "AHW_4TH";
+  if (raw && raw in MODULE_CONFIGS) {
+    return raw as QuizModuleId;
+  }
+  return "AHW_4TH";
 }
 
 export function getModuleConfig(quizModule: QuizModuleId = "AHW_4TH"): ModuleConfig {
